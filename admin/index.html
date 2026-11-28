@@ -51,7 +51,7 @@ svg .f { fill: currentColor; fill-opacity: .2; stroke: none; }
 .login .art p { opacity: .82; max-width: 420px; margin: 0; }
 .login .art .waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 220px; }
 .login .art .brand { display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: 20px; position: relative; }
-.login .art .brand img { width: 46px; height: 46px; border-radius: 13px; }
+.login .art .brand img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
 .login .art .feat { position: relative; display: grid; gap: 10px; margin-top: 28px; }
 .login .art .feat div { display: flex; gap: 10px; align-items: center; opacity: .92; }
 .login .art .feat span { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
@@ -91,7 +91,7 @@ textarea { min-height: 96px; resize: vertical; }
 .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 2px;
   background: radial-gradient(400px 260px at 0% 0%, rgba(26,134,174,.35), transparent 70%), linear-gradient(180deg, var(--navy), var(--navy-2)); }
 .brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 20px; }
-.brand img { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.brand img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
 .brand b { font-size: 19px; display: block; line-height: 1.1; }
 .brand small { opacity: .65; font-size: 12px; }
 .side .group { font-size: 11.5px; letter-spacing: .06em; opacity: .5; padding: 14px 12px 6px; }
@@ -308,7 +308,7 @@ main { padding: 8px 32px 64px; max-width: 1480px; width: 100%; }
 <!-- লগইন -->
 <section class="login hidden" id="login">
   <div class="art">
-    <div class="brand"><img src="../icon.png" alt="">Bay Trip</div>
+    <div class="brand"><img src="../logo.png" alt="">Bay Trip</div>
     <div style="position:relative">
       <h2>সি ট্রাকের সব তথ্য এক জায়গা থেকে চালান</h2>
       <p>এখানে যা বদলাবেন, অ্যাপ খুললেই যাত্রীরা সঙ্গে সঙ্গে দেখবেন।</p>
@@ -505,7 +505,7 @@ let liveMap = null;
 
 function buildNav() {
   const side = $('#side');
-  let html = `<div class="brand"><img src="../icon.png" alt=""><div><b>Bay Trip</b><small>অ্যাডমিন প্যানেল</small></div></div>`;
+  let html = `<div class="brand"><img src="../logo.png" alt=""><div><b>Bay Trip</b><small>অ্যাডমিন প্যানেল</small></div></div>`;
   for (const [k, p] of Object.entries(PAGES)) {
     if (p.group) html += `<div class="group">${p.group}</div>`;
     html += `<button class="nav${k === page ? ' on' : ''}" data-go="${k}" style="--c:${p.c}"><span class="ni">${ic(k)}</span><span>${p.name}</span></button>`;
