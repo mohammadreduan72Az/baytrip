@@ -62,7 +62,7 @@ svg .f { fill: currentColor; fill-opacity: .2; stroke: none; }
 
 label.l { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
 .input, input[type=text], input[type=email], input[type=password], input[type=number], input[type=time], input[type=url],
-input[type=datetime-local], select, textarea {
+input[type=datetime-local], input[type=date], select, textarea {
   width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); outline: none; transition: border-color .15s, box-shadow .15s; }
 input:focus, select:focus, textarea:focus { border-color: var(--sea); box-shadow: 0 0 0 4px var(--sea-soft); }
 textarea { min-height: 96px; resize: vertical; }
@@ -301,6 +301,38 @@ main { padding: 8px 32px 64px; max-width: 1480px; width: 100%; }
   .pin-li .pin-act { grid-column: 1 / -1; display: flex; gap: 8px; }
 }
 @media (max-width: 520px) { .g4 { grid-template-columns: 1fr 1fr; } .kpi b { font-size: 22px; } .kpi .ic { width: 40px; height: 40px; } }
+/* পর্যটন: জায়গা ও ট্রিপ প্ল্যান */
+.tour-li { grid-template-columns: 52px minmax(0, 1fr) auto auto auto; }
+.tour-li .th { width: 52px; height: 40px; border-radius: 9px; object-fit: cover; background: var(--sea-soft); display: grid; place-items: center; color: var(--sea-ink); }
+.tour-li .nm b { display: block; } .tour-li .nm small { color: var(--muted); }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+.fgrid .full { grid-column: 1 / -1; }
+.fgrid label.l { margin-top: 10px; }
+.photos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.photos .ph { position: relative; } .photos img { width: 132px; height: 86px; object-fit: cover; border-radius: 10px; display: block; }
+.photos .ph button { position: absolute; top: 4px; right: 4px; }
+.rows { display: grid; gap: 8px; margin-top: 6px; }
+.step-r { display: grid; grid-template-columns: 120px 110px minmax(0, 1.3fr) minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; }
+.step-r .sea { display: contents; }
+.step-r .extra { grid-column: 3 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.cost-r { display: grid; grid-template-columns: minmax(0, 1.6fr) 100px 100px 120px minmax(0, 1fr) 150px auto; gap: 8px; align-items: center; }
+.form-act .grow { flex: 1; }
+.fsec { margin: 18px 0 0; font-size: 15px; color: var(--sea-ink); border-top: 1px solid var(--line); padding-top: 14px; }
+.facs { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.fac { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.fac input { width: 18px; height: 18px; }
+.rbox { border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+.rhead { display: flex; gap: 8px; align-items: center; } .rhead input { flex: 1; }
+.rsteps { display: grid; gap: 8px; }
+.rstep { display: grid; grid-template-columns: 130px 1fr 1fr 150px 150px auto; gap: 8px; align-items: center; background: var(--card-2); padding: 8px; border-radius: 12px; }
+.rstep .rnote { grid-column: 1 / -2; }
+@media (max-width: 860px) { .rstep { grid-template-columns: 1fr 1fr; } .rstep .rnote { grid-column: 1 / -1; } }
+.form-act { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+@media (max-width: 860px) {
+  .fgrid { grid-template-columns: 1fr; }
+  .tour-li { grid-template-columns: minmax(0, 1fr) auto auto; } .tour-li .th, .tour-li .area { display: none; }
+  .step-r, .cost-r { grid-template-columns: 1fr 1fr; } .step-r .extra { grid-column: 1 / -1; grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -381,6 +413,8 @@ const P = {
   menu: '<path d="M4 6.5h16M4 12h11M4 17.5h16"/>',
   sun: '<circle class="f" cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path class="f" d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.8 6.8 0 0 0 10 10z"/><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.8 6.8 0 0 0 10 10z"/><path d="M16.5 3.5v3M15 5h3"/>',
+  places: '<path class="f" d="M12 21.5s-6.2-5.5-6.2-10.4a6.2 6.2 0 0 1 12.4 0c0 4.9-6.2 10.4-6.2 10.4z"/><path d="M12 21.5s-6.2-5.5-6.2-10.4a6.2 6.2 0 0 1 12.4 0c0 4.9-6.2 10.4-6.2 10.4z"/><path d="M8.5 13l2.3-3 1.6 1.7 1.2-1.3 2 2.6"/><circle cx="14.2" cy="7.6" r=".9"/>',
+  plans: '<path class="f" d="M4 5h11l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 5h11l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM15 5v5h5"/><circle cx="8" cy="12" r="1"/><circle cx="8" cy="16.5" r="1"/><path d="M11 12h5M11 16.5h5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   save: '<path d="M5 12.5l4.2 4.2L19 7"/>',
   trash: '<path class="f" d="M6 7h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z"/><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M10 11v6M14 11v6"/>',
@@ -498,6 +532,8 @@ const PAGES = {
   tides: { c: '#7FA6FF', name: 'জোয়ার-ভাটা', sub: 'WorldTides থেকে নিজে আসে; দরকারে নিজে বসান', render: renderTides },
   live: { c: '#3DD6C4', name: 'লাইভ সি ট্রাক', sub: 'ড্রাইভার মোড আর যাত্রীদের ফোন থেকে আসা অবস্থান', render: renderLive, group: 'চলাচল' },
   pins: { c: '#B28BFF', name: 'ড্রাইভার PIN', sub: 'কে লাইভ লোকেশন পাঠাতে পারবে', render: renderPins },
+  places: { c: '#FFB454', name: 'ঘোরার জায়গা', sub: 'অ্যাপের "ঘুরুন" অংশ · প্রকাশ না করা পর্যন্ত অ্যাপে দেখায় না', render: renderPlaces, group: 'পর্যটন' },
+  plans: { c: '#9BE36A', name: 'ট্রিপ প্ল্যান', sub: 'রেডি প্ল্যান: ধাপ আর সম্ভাব্য খরচ', render: renderPlans },
 };
 let page = 'home';
 let me = null;
@@ -887,6 +923,302 @@ async function renderAds(main) {
 function removeAdFile(url) {
   const m = url && url.match(/\/object\/public\/ads\/(.+)$/);
   if (m) sb.storage.from('ads').remove([decodeURIComponent(m[1])]);
+}
+
+/* ───── পর্যটন: ঘোরার জায়গা ───── */
+const AREA = { mk: 'মহেশখালী', cox: 'কক্সবাজার' };
+const CAT = { hill: 'পাহাড় ও মন্দির', beach: 'সৈকত', culture: 'সংস্কৃতি', nature: 'প্রকৃতি', market: 'বাজার', food: 'খাবার', other: 'অন্যান্য' };
+const DURA = { half: 'অর্ধেক দিন', day: 'একদিন', two: 'দুই দিন' };
+const FAC = { toilet: 'টয়লেট', food: 'খাবার', water: 'বিশুদ্ধ পানি', parking: 'পার্কিং', network: 'মোবাইল নেটওয়ার্ক', shade: 'ছায়া', seating: 'বসার জায়গা', first_aid: 'প্রাথমিক চিকিৎসা', lifeguard: 'লাইফগার্ড' };
+const MODE = { auto: 'অটো', cng: 'সিএনজি', tomtom: 'টমটম', bus: 'বাস', jeep: 'জিপ/চাঁদের গাড়ি', sea_truck: 'সি ট্রাক', boat: 'নৌকা/ট্রলার', speedboat: 'স্পিডবোট', walk: 'হেঁটে', other: 'অন্যান্য' };
+const FAMILY = { '': '— জানা নেই —', yes: 'পরিবার নিয়ে সহজ', some: 'শিশু/বয়স্কদের জন্য কিছুটা কঠিন', no: 'শিশু/বয়স্কদের জন্য উপযোগী নয়' };
+const opts = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('');
+const pubPill = (on) => (on ? '<span class="pill ok">● প্রকাশিত</span>' : '<span class="pill mute">খসড়া</span>');
+const tableMissing = (res) => res.error && /relation|does not exist|schema cache/i.test(res.error.message || '');
+const needSql = () => `<div class="card">${emptyBox('info', 'আগে Supabase → SQL Editor-এ <b>supabase/tourism.sql</b> একবার চালান, তারপর এই পাতা কাজ করবে।')}</div>`;
+
+async function renderPlaces(main) {
+  const res = await sb.from('places').select('*').order('area').order('sort');
+  if (tableMissing(res)) { main.innerHTML = needSql(); return; }
+  if (!ok(res)) return;
+  const rows = res.data;
+  const pub = rows.filter((r) => r.published).length;
+  main.innerHTML = ['mk', 'cox'].map((a) => {
+    const list = rows.filter((r) => r.area === a);
+    return `<div class="card" style="margin-bottom:18px">${cardH('places', AREA[a], `${bn(list.length)}টা জায়গা · ${bn(list.filter((r) => r.published).length)}টা প্রকাশিত`,
+      `<button class="btn sm soft" data-act="new" data-area="${a}">${ic('plus')}নতুন জায়গা</button>`, 'accent')}
+      <div class="list">${list.map(placeRow).join('') || emptyBox('places', 'এখনো কোনো জায়গা নেই')}</div></div>`;
+  }).join('') + `<p class="hint">${ic('info')}<span>মোট ${bn(pub)}টা প্রকাশিত। শুধু প্রকাশিত জায়গা অ্যাপে দেখায়; কিছু প্রকাশিত না থাকলে অ্যাপে "ঘুরুন" ট্যাবই দেখায় না।</span></p>`;
+  main.onclick = async (e) => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    if (btn.dataset.act === 'new') return editPlace(main, { area: btn.dataset.area, category: 'other', photos: [], sort: 100, published: false });
+    const row = rows.find((r) => r.id === btn.closest('.li').dataset.id);
+    if (btn.dataset.act === 'edit') return editPlace(main, row);
+    if (btn.dataset.act === 'pub') {
+      if (ok(await sb.from('places').update({ published: !row.published, updated_at: new Date().toISOString() }).eq('id', row.id),
+        row.published ? 'খসড়ায় ফেরানো হয়েছে' : 'প্রকাশিত হয়েছে')) renderPlaces(main);
+    }
+  };
+}
+const placeRow = (r) => `
+  <div class="li tour-li" data-id="${esc(r.id)}">
+    ${r.photos?.[0] ? `<img class="th" src="${esc(r.photos[0])}" alt="">` : `<div class="th">${ic('places')}</div>`}
+    <div class="nm"><b>${esc(r.name)}${(r.source || '').includes('যাচাই দরকার') ? ' <span class="pill warning">যাচাই দরকার</span>' : ''}</b><small>${r.upazila ? esc(r.upazila) + ' · ' : ''}${CAT[r.category] ?? ''} · ${bn((r.photos || []).length)}টা ছবি${r.summary ? '' : ' · পরিচয় বাকি'}</small></div>
+    <span>${pubPill(r.published)}</span>
+    <button class="btn sm ghost" data-act="pub">${r.published ? 'খসড়া করুন' : 'প্রকাশ করুন'}</button>
+    <button class="btn sm" data-act="edit">সম্পাদনা</button>
+  </div>`;
+
+function editPlace(main, p) {
+  let photos = [...(p.photos ?? [])];
+  const T = (name, label, ph = '', full = true, rows = 4) => `<div class="${full ? 'full' : ''}"><label class="l">${label}</label><textarea name="${name}" rows="${rows}" placeholder="${ph}">${esc(p[name] ?? '')}</textarea></div>`;
+  const I = (name, label, ph = '', type = 'text', full = false) => `<div class="${full ? 'full' : ''}"><label class="l">${label}</label><input type="${type}" name="${name}" value="${esc(p[name] ?? '')}" placeholder="${ph}" ${type === 'number' ? 'step="any"' : ''}></div>`;
+  const drawPhotos = () => {
+    $('#photos').innerHTML = photos.map((u, i) => `<div class="ph"><img src="${esc(u)}" alt=""><button type="button" class="btn icon danger" data-ph="${i}" title="সরান">${ic('trash')}</button></div>`).join('')
+      + `<label class="drop" style="width:132px;height:86px;min-height:0;padding:0"><input type="file" accept="image/png,image/jpeg,image/webp" multiple id="phFile"><div class="hint2">${ic('upload')}<small>ছবি যোগ</small></div></label>`;
+  };
+  main.onclick = main.onchange = null;
+  main.innerHTML = `<form class="card" id="pf">${cardH('places', p.id ? 'জায়গা সম্পাদনা' : 'নতুন জায়গা', p.updated_at ? `শেষ বদল ${ago(p.updated_at)}` : '', pubPill(p.published), 'accent')}
+    <div class="fgrid">
+      <div><label class="l">এলাকা</label><select name="area">${opts(AREA, p.area)}</select></div>
+      <div><label class="l">ধরন</label><select name="category">${opts(CAT, p.category)}</select></div>
+      ${I('name', 'নাম (বাংলা) *', 'যেমন: মৈনাক পাহাড় ও আদিনাথ মন্দির')}
+      ${I('name_en', 'নাম (ইংরেজি, ম্যাপ খোঁজার জন্য)', 'Adinath Temple')}
+      ${I('upazila', 'উপজেলা', 'যেমন: মহেশখালী, উখিয়া, টেকনাফ')}
+      ${I('summary', 'এক লাইনে পরিচয় (তালিকায় দেখায়)', 'ছোট আর পরিষ্কার একটা লাইন', 'text', true)}
+      <div class="full"><label class="l">ছবি (প্রথমটা তালিকায় দেখায় · প্রতিটা ২ MB-এর কম · নিজের তোলা বা অনুমতি নেওয়া)</label><div class="photos" id="photos"></div></div>
+      ${T('about', 'পরিচয় / বিস্তারিত')}
+      ${T('how_to_get', 'কীভাবে যাবেন', 'ঘাট বা শহর থেকে কোন বাহনে, কত সময়')}
+      ${T('best_time', 'কখন যাওয়া ভালো', 'মৌসুম, দিনের সময়, জোয়ার-ভাটা', false, 3)}
+      ${T('cost_note', 'সম্ভাব্য খরচ (যাচাই করে)', 'যেমন: অটো জেটি থেকে ৳…–… (তারিখসহ)', false, 3)}
+      ${T('tips', 'টিপস', '', false, 3)}
+      ${T('safety', 'নিরাপত্তা ও নিয়ম', 'পোশাক, ছবি তোলা, সাঁতার ইত্যাদি', false, 3)}
+      <div class="full"><h4 class="fsec">কীভাবে যাবেন — ধাপে ধাপে (থাকলে "কীভাবে যাবেন" লেখার বদলে এটা দেখায়)</h4>
+        <div id="routes" class="rows"></div>
+        <button type="button" class="btn sm soft" id="addRoute" style="margin-top:8px">${ic('plus')}নতুন শুরু-বিন্দু (যেমন: কক্সবাজার শহর থেকে)</button></div>
+      <div class="full"><h4 class="fsec">এক নজরে (পরিবার ও সুবিধা)</h4></div>
+      ${I('visit_minutes', 'ঘোরার আনুমানিক সময় (মিনিট)', '৬০', 'number')}
+      <div><label class="l">পরিবার/শিশু/বয়স্কদের জন্য</label><select name="family">${opts(FAMILY, p.family ?? '')}</select></div>
+      <div class="full"><label class="l">সুবিধা (যা আছে তাতে টিক দিন)</label><div class="facs">${Object.entries(FAC).map(([k, v]) =>
+        `<label class="fac"><input type="checkbox" name="fac" value="${k}" ${(p.facilities ?? []).includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div></div>
+      ${I('cost_min', 'জনপ্রতি খরচ — কম (৳, টিকিট + ভেতরের যাতায়াত)', '', 'number')}
+      ${I('cost_max', 'জনপ্রতি খরচ — বেশি (৳)', '', 'number')}
+      ${T('access', 'হাঁটা ও প্রবেশ', 'সিঁড়ি, পাহাড়ি পথ, গাড়ি থেকে কতটা হাঁটতে হয়', false, 3)}
+      ${T('restrictions', 'নিষেধাজ্ঞা ও অনুমতি', 'কোথায় যাওয়া নিষেধ, কী অনুমতি লাগে', false, 3)}
+      ${T('emergency', 'জরুরি প্রয়োজনে', 'কাছের চিকিৎসা, যাচাই করা জরুরি নম্বর', true, 2)}
+      <div class="full"><h4 class="fsec">দ্বীপ ভ্রমণ ও ক্যাম্পিং (যেমন সোনাদিয়া — না লাগলে খালি রাখুন)</h4></div>
+      ${T('boat_info', 'নৌযান', 'কোন ঘাট থেকে, চালকের যোগাযোগ, যাওয়া-ফেরা, জোয়ার-ভাটা', false, 3)}
+      ${T('permit_info', 'অনুমতি', 'ভ্রমণ বা ক্যাম্পিংয়ের অনুমতি লাগে কি না, কোথা থেকে', false, 3)}
+      ${T('guide_info', 'গাইড', 'স্থানীয় গাইড, যোগাযোগ, কী কী করেন', false, 3)}
+      ${T('camping_info', 'ক্যাম্পিং', 'অনুমোদিত জায়গা, তাঁবু, খাবার ও পানি', false, 3)}
+      ${T('night_safety', 'রাতের নিরাপত্তা', '', true, 2)}
+      <div class="full"><h4 class="fsec">তথ্যের উৎস</h4></div>
+      ${I('source', 'তথ্য কোথা থেকে / কে দিয়েছেন', 'যেমন: মাঠে গিয়ে, ঘাটের ইজারাদার')}
+      ${I('verified_by', 'কে যাচাই করেছেন', '')}
+      ${I('lat', 'অক্ষাংশ (lat)', '21.5', 'number')}
+      ${I('lng', 'দ্রাঘিমাংশ (lng)', '91.9', 'number')}
+      ${I('sort', 'ক্রম (ছোট সংখ্যা আগে)', '100', 'number')}
+      ${I('verified_on', 'তথ্য যাচাইয়ের তারিখ', '', 'date')}
+    </div>
+    <div class="form-act">
+      <button class="btn" type="submit">${ic('save')}সেভ</button>
+      <span style="display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px">প্রকাশিত ${sw(!!p.published, 'name="published"')}</span>
+      <span class="grow"></span>
+      <button class="btn ghost" type="button" id="back">বাতিল</button>
+      ${p.id ? `<button class="btn danger" type="button" id="del">${ic('trash')}মুছুন</button>` : ''}
+    </div></form>
+    <p class="hint">${ic('info')}<span>খালি রাখা অংশ অ্যাপে দেখায় না। দাম বা সময় শুধু যাচাই করে লিখুন। ম্যাপের জন্য Google Maps-এ জায়গায় চেপে ধরলে lat, lng পাবেন।</span></p>`;
+  drawPhotos();
+  const stepRowR = (st = { mode: 'auto' }) => `<div class="rstep">
+      <select name="mode">${opts(MODE, st.mode)}</select>
+      <input type="text" name="board" value="${esc(st.board ?? '')}" placeholder="কোথা থেকে উঠবেন">
+      <input type="text" name="to" value="${esc(st.to ?? '')}" placeholder="কোথায় নামবেন">
+      <input type="text" name="duration" value="${esc(st.duration ?? '')}" placeholder="সময় (যেমন ২০–৩০ মিনিট)">
+      <input type="text" name="fare" value="${esc(st.fare ?? '')}" placeholder="ভাড়া (যেমন জনপ্রতি ৩০)">
+      <label class="fac"><input type="checkbox" name="verified" ${st.verified ? 'checked' : ''}> যাচাই করা</label>
+      <input type="text" class="rnote" name="note" value="${esc(st.note ?? '')}" placeholder="নোট: বাসের নম্বর, চিহ্ন, পরামর্শ">
+      <button type="button" class="btn icon danger" data-rmstep title="ধাপ মুছুন">${ic('trash')}</button></div>`;
+  const routeBox = (r = { title: '', steps: [{ mode: 'auto' }] }) => `<div class="rbox">
+      <div class="rhead"><input type="text" name="rtitle" value="${esc(r.title ?? '')}" placeholder="শুরু-বিন্দু, যেমন: কক্সবাজার শহর থেকে">
+        <button type="button" class="btn sm ghost" data-addstep>${ic('plus')}ধাপ</button>
+        <button type="button" class="btn icon danger" data-rmroute title="পুরো পথ মুছুন">${ic('trash')}</button></div>
+      <div class="rsteps">${(r.steps || []).map(stepRowR).join('')}</div></div>`;
+  $('#routes').innerHTML = (p.routes || []).map(routeBox).join('');
+  $('#addRoute').onclick = () => $('#routes').insertAdjacentHTML('beforeend', routeBox());
+  $('#routes').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-addstep')) b.closest('.rbox').querySelector('.rsteps').insertAdjacentHTML('beforeend', stepRowR());
+    if (b.hasAttribute('data-rmstep')) b.closest('.rstep').remove();
+    if (b.hasAttribute('data-rmroute')) b.closest('.rbox').remove();
+  };
+  $('#back').onclick = () => renderPlaces(main);
+  if ($('#del')) $('#del').onclick = async () => {
+    if (!(await ask('জায়গা মুছবেন?', `"${p.name}" আর তার সব তথ্য মুছে যাবে।`))) return;
+    if (ok(await sb.from('places').delete().eq('id', p.id), 'মুছে ফেলা হয়েছে')) { photos.forEach(removePlaceFile); renderPlaces(main); }
+  };
+  main.onclick = (e) => {
+    const b = e.target.closest('[data-ph]'); if (!b) return;
+    e.preventDefault(); removePlaceFile(photos[+b.dataset.ph]); photos.splice(+b.dataset.ph, 1); drawPhotos();
+  };
+  main.onchange = async (e) => {
+    if (e.target.id !== 'phFile') return;
+    for (const file of e.target.files) {
+      if (file.size > 2 * 1024 * 1024) { toast(`${file.name}: ২ MB-এর বেশি — ছোট করে দিন`, true); continue; }
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
+      const up = await sb.storage.from('places').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
+      if (!ok(up)) continue;
+      photos.push(sb.storage.from('places').getPublicUrl(path).data.publicUrl);
+    }
+    drawPhotos();
+  };
+  $('#pf').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const txt = (k) => (f.get(k) || '').toString().trim() || null;
+    const num = (k) => (f.get(k) === '' || f.get(k) == null ? null : +f.get(k));
+    const v = { area: f.get('area'), category: f.get('category'), name: txt('name'), name_en: txt('name_en'), summary: txt('summary'),
+      about: txt('about'), how_to_get: txt('how_to_get'), best_time: txt('best_time'), cost_note: txt('cost_note'), tips: txt('tips'), safety: txt('safety'),
+      lat: num('lat'), lng: num('lng'), sort: num('sort') ?? 100, verified_on: txt('verified_on'), photos,
+      visit_minutes: num('visit_minutes'), family: txt('family'), facilities: f.getAll('fac'), cost_min: num('cost_min'), cost_max: num('cost_max'),
+      access: txt('access'), restrictions: txt('restrictions'), emergency: txt('emergency'), boat_info: txt('boat_info'), permit_info: txt('permit_info'),
+      guide_info: txt('guide_info'), camping_info: txt('camping_info'), night_safety: txt('night_safety'), source: txt('source'), verified_by: txt('verified_by'),
+      upazila: txt('upazila'),
+      routes: [...e.target.querySelectorAll('.rbox')].map((rb) => ({
+        title: rb.querySelector('[name=rtitle]').value.trim(),
+        steps: [...rb.querySelectorAll('.rstep')].map((r) => {
+          const g = (n) => r.querySelector(`[name=${n}]`).value.trim();
+          const st = { mode: g('mode'), verified: r.querySelector('[name=verified]').checked };
+          for (const k of ['board', 'to', 'duration', 'fare', 'note']) if (g(k)) st[k] = g(k);
+          return st;
+        }).filter((st) => st.board || st.to || st.note),
+      })).filter((r) => r.title && r.steps.length),
+      published: e.target.published.checked, updated_at: new Date().toISOString() };
+    if (!v.name) return toast('নাম দিন', true);
+    const r = p.id ? await sb.from('places').update(v).eq('id', p.id) : await sb.from('places').insert(v);
+    if (ok(r, 'সেভ হয়েছে')) renderPlaces(main);
+  };
+}
+function removePlaceFile(url) {
+  const m = url && url.match(/\/object\/public\/places\/(.+)$/);
+  if (m) sb.storage.from('places').remove([decodeURIComponent(m[1])]);
+}
+
+/* ───── পর্যটন: ট্রিপ প্ল্যান ───── */
+const KIND = { place: 'জায়গা', sea_truck: 'সি ট্রাক', food: 'খাবার', move: 'যাতায়াত', note: 'নোট' };
+async function renderPlans(main) {
+  const [res, pl] = await Promise.all([sb.from('trip_plans').select('*').order('sort'), sb.from('places').select('id, name, area').order('area').order('sort')]);
+  if (tableMissing(res)) { main.innerHTML = needSql(); return; }
+  if (!ok(res) || !ok(pl)) return;
+  const rows = res.data;
+  main.innerHTML = `<div class="card">${cardH('plans', 'রেডি ট্রিপ প্ল্যান', `${bn(rows.length)}টা প্ল্যান · ${bn(rows.filter((r) => r.published).length)}টা প্রকাশিত`,
+    `<button class="btn sm soft" data-act="new">${ic('plus')}নতুন প্ল্যান</button>`, 'accent')}
+    <div class="list">${rows.map((r) => `
+      <div class="li tour-li" data-id="${esc(r.id)}">
+        <div class="th">${ic('plans')}</div>
+        <div class="nm"><b>${esc(r.title)}</b><small>${DURA[r.duration]} · শুরু ${AREA[r.start_from]} · ${bn((r.steps || []).length)}টা ধাপ</small></div>
+        <span>${pubPill(r.published)}</span>
+        <button class="btn sm ghost" data-act="pub">${r.published ? 'খসড়া করুন' : 'প্রকাশ করুন'}</button>
+        <button class="btn sm" data-act="edit">সম্পাদনা</button>
+      </div>`).join('') || emptyBox('plans', 'এখনো কোনো প্ল্যান নেই')}</div></div>
+    <p class="hint">${ic('info')}<span>সি ট্রাকের ধাপে সময় লিখতে হয় না — অ্যাপ সেদিনের সময়সূচি থেকে প্রথম বা শেষ ট্রিপ বসায়। সি ট্রাক ভাড়া আর ঘাট টোলও অ্যাপ নিজে যোগ করে।</span></p>`;
+  main.onclick = async (e) => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    if (btn.dataset.act === 'new') return editPlan(main, { start_from: 'cox', duration: 'day', steps: [], costs: [], sort: 100, published: false }, pl.data);
+    const row = rows.find((r) => r.id === btn.closest('.li').dataset.id);
+    if (btn.dataset.act === 'edit') return editPlan(main, row, pl.data);
+    if (btn.dataset.act === 'pub') {
+      if (ok(await sb.from('trip_plans').update({ published: !row.published, updated_at: new Date().toISOString() }).eq('id', row.id),
+        row.published ? 'খসড়ায় ফেরানো হয়েছে' : 'প্রকাশিত হয়েছে')) renderPlans(main);
+    }
+  };
+}
+
+function editPlan(main, p, places) {
+  const placeOpts = (cur) => `<option value="">— জায়গা নয় —</option>` + places.map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(AREA[x.area] + ': ' + x.name)}</option>`).join('');
+  const stepRow = (st = { kind: 'place' }) => `<div class="step-r">
+      <select name="kind">${opts(KIND, st.kind)}</select>
+      <input type="text" name="time" value="${esc(st.time ?? '')}" placeholder="সময় (যেমন সকাল ৯টা)">
+      <input type="text" name="title" value="${esc(st.title ?? '')}" placeholder="শিরোনাম *">
+      <select name="place_id">${placeOpts(st.place_id)}</select>
+      <button type="button" class="btn icon ghost" data-mv="-1" title="উপরে">${ic('up')}</button>
+      <button type="button" class="btn icon ghost" data-mv="1" title="নিচে">${ic('down')}</button>
+      <button type="button" class="btn icon danger" data-rm title="মুছুন">${ic('trash')}</button>
+      <div class="extra">
+        <input type="text" name="note" value="${esc(st.note ?? '')}" placeholder="নোট (ঐচ্ছিক)">
+        <select name="dir">${opts({ '': 'দিক (শুধু সি ট্রাক)', cox_to_mk: DIR.cox_to_mk, mk_to_cox: DIR.mk_to_cox }, st.dir ?? '')}</select>
+        <select name="pick">${opts({ first: 'দিনের প্রথম সি ট্রাক', last: 'দিনের শেষ সি ট্রাক' }, st.pick ?? 'first')}</select>
+      </div></div>`;
+  const costRow = (c = { per: 'person' }) => `<div class="cost-r">
+      <input type="text" name="label" value="${esc(c.label ?? '')}" placeholder="খরচ, যেমন: অটো (জেটি → আদিনাথ) *">
+      <div class="money"><input type="number" name="min" value="${esc(c.min ?? '')}" min="0" placeholder="কম"></div>
+      <div class="money"><input type="number" name="max" value="${esc(c.max ?? '')}" min="0" placeholder="বেশি"></div>
+      <select name="per">${opts({ person: 'জনপ্রতি', group: 'সবার মিলিয়ে' }, c.per)}</select>
+      <input type="text" name="note" value="${esc(c.note ?? '')}" placeholder="নোট (ঐচ্ছিক)">
+      <input type="date" name="verified_on" value="${esc(c.verified_on ?? '')}" title="যাচাইয়ের তারিখ">
+      <button type="button" class="btn icon danger" data-rm title="মুছুন">${ic('trash')}</button></div>`;
+  main.onclick = main.onchange = null;
+  main.innerHTML = `<form class="card" id="tf">${cardH('plans', p.id ? 'প্ল্যান সম্পাদনা' : 'নতুন প্ল্যান', p.updated_at ? `শেষ বদল ${ago(p.updated_at)}` : '', pubPill(p.published), 'accent')}
+    <div class="fgrid">
+      <div class="full"><label class="l">শিরোনাম *</label><input type="text" name="title" value="${esc(p.title ?? '')}" placeholder="যেমন: কক্সবাজার থেকে মহেশখালী একদিনে"></div>
+      <div><label class="l">কোথা থেকে শুরু</label><select name="start_from">${opts(AREA, p.start_from)}</select></div>
+      <div><label class="l">সময়</label><select name="duration">${opts(DURA, p.duration)}</select></div>
+      <div class="full"><label class="l">ছোট বিবরণ</label><textarea name="summary" rows="2">${esc(p.summary ?? '')}</textarea></div>
+      <div class="full"><label class="l">ধাপ (ক্রম অনুযায়ী)</label><div class="rows" id="steps">${(p.steps || []).map(stepRow).join('')}</div>
+        <button type="button" class="btn sm soft" id="addStep" style="margin-top:8px">${ic('plus')}ধাপ যোগ</button></div>
+      <div class="full"><label class="l">সম্ভাব্য খরচ (সি ট্রাক ভাড়া আর টোল ছাড়া — ওগুলো অ্যাপ নিজে যোগ করে)</label><div class="rows" id="costs">${(p.costs || []).map(costRow).join('')}</div>
+        <button type="button" class="btn sm soft" id="addCost" style="margin-top:8px">${ic('plus')}খরচ যোগ</button></div>
+      <div><label class="l">ক্রম (ছোট সংখ্যা আগে)</label><input type="number" name="sort" value="${esc(p.sort ?? 100)}"></div>
+      <div><label class="l">তথ্য যাচাইয়ের তারিখ</label><input type="date" name="verified_on" value="${esc(p.verified_on ?? '')}"></div>
+    </div>
+    <div class="form-act">
+      <button class="btn" type="submit">${ic('save')}সেভ</button>
+      <span style="display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px">প্রকাশিত ${sw(!!p.published, 'name="published"')}</span>
+      <span class="grow"></span>
+      <button class="btn ghost" type="button" id="back">বাতিল</button>
+      ${p.id ? `<button class="btn danger" type="button" id="del">${ic('trash')}মুছুন</button>` : ''}
+    </div></form>`;
+  $('#addStep').onclick = () => $('#steps').insertAdjacentHTML('beforeend', stepRow());
+  $('#addCost').onclick = () => $('#costs').insertAdjacentHTML('beforeend', costRow());
+  $('#back').onclick = () => renderPlans(main);
+  if ($('#del')) $('#del').onclick = async () => {
+    if (!(await ask('প্ল্যান মুছবেন?', `"${p.title}" মুছে যাবে।`))) return;
+    if (ok(await sb.from('trip_plans').delete().eq('id', p.id), 'মুছে ফেলা হয়েছে')) renderPlans(main);
+  };
+  main.onclick = (e) => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { rm.closest('.step-r, .cost-r').remove(); return; }
+    const mv = e.target.closest('[data-mv]');
+    if (mv) {
+      const r = mv.closest('.step-r');
+      if (mv.dataset.mv === '-1' && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling);
+      if (mv.dataset.mv === '1' && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r);
+    }
+  };
+  $('#tf').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const val = (el, n) => el.querySelector(`[name=${n}]`).value.trim();
+    const steps = [...form.querySelectorAll('.step-r')].map((r) => {
+      const st = { kind: val(r, 'kind'), title: val(r, 'title') };
+      for (const k of ['time', 'note', 'place_id']) if (val(r, k)) st[k] = val(r, k);
+      if (st.kind === 'sea_truck') { st.dir = val(r, 'dir') || (p.start_from === 'mk' ? 'mk_to_cox' : 'cox_to_mk'); st.pick = val(r, 'pick') || 'first'; }
+      return st;
+    }).filter((st) => st.title);
+    const costs = [...form.querySelectorAll('.cost-r')].map((r) => {
+      const min = +val(r, 'min') || 0, max = +val(r, 'max') || min;
+      const c = { label: val(r, 'label'), min: Math.min(min, max), max: Math.max(min, max), per: val(r, 'per') };
+      if (val(r, 'note')) c.note = val(r, 'note');
+      if (val(r, 'verified_on')) c.verified_on = val(r, 'verified_on');
+      return c;
+    }).filter((c) => c.label);
+    const v = { title: form.title.value.trim(), start_from: form.start_from.value, duration: form.duration.value,
+      summary: form.summary.value.trim() || null, steps, costs, sort: +form.sort.value || 100,
+      verified_on: form.verified_on.value || null, published: form.published.checked, updated_at: new Date().toISOString() };
+    if (!v.title) return toast('শিরোনাম দিন', true);
+    if (steps.some((st) => st.kind === 'sea_truck' && !st.dir)) return toast('সি ট্রাকের ধাপে দিক বেছে নিন', true);
+    const r = p.id ? await sb.from('trip_plans').update(v).eq('id', p.id) : await sb.from('trip_plans').insert(v);
+    if (ok(r, 'সেভ হয়েছে')) renderPlans(main);
+  };
 }
 
 /* ───── জোয়ার-ভাটা ───── */
