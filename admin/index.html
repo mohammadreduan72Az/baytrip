@@ -234,6 +234,10 @@ main { padding: 8px 32px 64px; max-width: 1480px; width: 100%; }
 .notice .bar { align-self: stretch; border-radius: 4px; background: var(--sea); }
 .notice.warning .bar { background: var(--warn); }
 .notice.closed .bar { background: var(--bad); }
+.notice.app .bar { background: #1E88E5; }
+.notice .thumb { width: 100%; max-width: 260px; border-radius: 8px; display: block; margin-top: 6px; }
+.drop.n4 { aspect-ratio: 4 / 1; }
+#nAppBox[hidden], #nLvlBox[hidden] { display: none; }
 .notice p { margin: 6px 0 0; }
 .notice small { color: var(--muted); }
 .notice.off { opacity: .5; }
@@ -812,10 +816,32 @@ async function renderNotices(main) {
   const on = res.data.filter((n) => n.active).length;
   main.innerHTML = `<div class="grid g3">
     <form class="card" id="nForm">${cardH('plus', 'নতুন নোটিশ', 'প্রকাশ করলেই অ্যাপে দেখাবে', '', 'warn')}
+      <label class="l">কোথায় দেখাবে</label>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="kind" value="my" checked><span>${ic('notices')}আমার নোটিশ (বন্ধ/দেরি/তথ্য)</span></label>
+        <label><input type="radio" name="kind" value="app"><span>${ic('ads')}অ্যাপ নোটিশ (ছবির ব্যানার)</span></label>
+      </div>
+      <div id="nLvlBox"><label class="l">ধরন</label>
       <div class="seg" role="radiogroup">${Object.entries(LEVEL).map(([k, [name, icon]], i) =>
-        `<label><input type="radio" name="level" value="${k}" ${i === 0 ? 'checked' : ''}><span>${ic(icon)}${name}</span></label>`).join('')}</div>
-      <label class="l" for="nMsg">বার্তা</label>
+        `<label><input type="radio" name="level" value="${k}" ${i === 0 ? 'checked' : ''}><span>${ic(icon)}${name}</span></label>`).join('')}</div></div>
+      <div id="nAppBox" hidden>
+        <label class="l">ব্যানারের ছবি</label>
+        <label class="drop n4"><input type="file" accept="image/png,image/jpeg,image/webp" name="file">
+          <div class="hint2">${ic('upload')}<b>ছবি বেছে নিন</b><small>১২০০ × ৩০০ পিক্সেল (৪:১) · JPG/PNG · ২ MB-এর কম</small></div></label>
+      </div>
+      <label class="l" for="nMsg" id="nMsgL">বার্তা</label>
       <textarea id="nMsg" name="message" maxlength="240" placeholder="যেমন: আবহাওয়া খারাপ থাকায় আজ বিকেল ৩:৩০-এর ট্রিপ বন্ধ।" required></textarea>
+      <label class="l" for="nLinkSel">চাপলে কোথায় যাবে</label>
+      <select id="nLinkSel" name="linkSel">
+        <option value="">কোথাও না</option>
+        <option value="seatruck://reminders">রিমাইন্ডার পাতা</option>
+        <option value="seatruck://live">লাইভ ট্র্যাকিং</option>
+        <option value="seatruck://tide">জোয়ার-ভাটা</option>
+        <option value="seatruck://schedule">সময়সূচি</option>
+        <option value="seatruck://fare">ভাড়া</option>
+        <option value="other">অন্য লিংক (https://…)</option>
+      </select>
+      <input type="text" name="linkOther" id="nLinkOther" placeholder="https://…" hidden style="margin-top:8px">
       <label class="l">অ্যাপে যেমন দেখাবে</label>
       <div class="preview info" id="nPrev">${ic('info')}<span>বার্তা লিখলে এখানে দেখাবে</span></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap">
@@ -823,18 +849,24 @@ async function renderNotices(main) {
         <button class="btn">${ic('notices')}প্রকাশ করুন</button>
       </div>
     </form>
-    <div class="card">${cardH('notices', 'সব নোটিশ', `${bn(on)}টা চালু · অ্যাপে সবচেয়ে নতুন ৩টা দেখায়`)}
+    <div class="card">${cardH('notices', 'সব নোটিশ', `${bn(on)}টা চালু · অ্যাপে চালু নোটিশ দেখায় (সবচেয়ে নতুন ৩০টা)`)}
       <div class="list">${res.data.map((n) => `
-        <div class="notice ${n.level} ${n.active ? '' : 'off'}" data-id="${n.id}">
+        <div class="notice ${n.kind === 'app' ? 'app' : n.level} ${n.active ? '' : 'off'}" data-id="${n.id}">
           <span class="bar"></span>
-          <div><span class="pill ${n.level}">${LEVEL[n.level][0]}</span> <small>${dhaka(n.created_at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small>
-            <p>${esc(n.message)}</p></div>
+          <div><span class="pill ${n.kind === 'app' ? 'ok' : n.level}">${n.kind === 'app' ? 'অ্যাপ নোটিশ' : LEVEL[n.level][0]}</span> <small>${dhaka(n.created_at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${n.link ? ' · ' + esc(n.link) : ''}</small>
+            <p>${esc(n.message)}</p>${n.image_url ? `<img class="thumb" src="${esc(n.image_url)}" alt="">` : ''}</div>
           ${sw(n.active, 'data-act="toggle" title="চালু/বন্ধ"')}
           <button class="btn icon danger" data-act="del" title="মুছুন">${ic('trash')}</button>
         </div>`).join('') || emptyBox('notices', 'এখনো কোনো নোটিশ দেওয়া হয়নি')}</div>
     </div></div>`;
   const form = $('#nForm');
   const preview = () => {
+    const app = form.kind.value === 'app';
+    $('#nAppBox').hidden = !app; $('#nLvlBox').hidden = app;
+    $('#nMsgL').textContent = app ? 'শিরোনাম (ছবি না এলে এটা দেখায়)' : 'বার্তা';
+    $('#nLinkOther').hidden = form.linkSel.value !== 'other';
+    const f = form.file.files[0];
+    if (f && !form.file.dataset.shown) { form.file.dataset.shown = '1'; form.querySelector('.drop').insertAdjacentHTML('beforeend', `<img src="${URL.createObjectURL(f)}" alt="">`); form.querySelector('.drop .hint2')?.remove(); }
     const lv = form.level.value, msg = form.message.value.trim();
     $('#nPrev').className = 'preview ' + lv;
     $('#nPrev').innerHTML = ic(LEVEL[lv][1]) + `<span>${msg ? esc(msg) : 'বার্তা লিখলে এখানে দেখাবে'}</span>`;
@@ -843,7 +875,21 @@ async function renderNotices(main) {
   form.oninput = form.onchange = preview;
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const r = await sb.from('notices').insert({ message: form.message.value.trim(), level: form.level.value, active: true });
+    const kind = form.kind.value;
+    const link = form.linkSel.value === 'other' ? form.linkOther.value.trim() || null : form.linkSel.value || null;
+    if (link && !/^(https?:\/\/|seatruck:\/\/|tel:)/.test(link)) return toast('লিংক https:// দিয়ে শুরু হতে হবে', true);
+    let image_url = null;
+    if (kind === 'app') {
+      const file = form.file.files[0];
+      if (!file) return toast('অ্যাপ নোটিশে ব্যানারের ছবি দিন', true);
+      if (file.size > 2 * 1024 * 1024) return toast('ছবি ২ MB-এর বেশি — ছোট করে দিন', true);
+      const path = `notices/${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
+      const up = await sb.storage.from('ads').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
+      if (!ok(up)) return;
+      image_url = sb.storage.from('ads').getPublicUrl(path).data.publicUrl;
+    }
+    const r = await sb.from('notices').insert({ message: form.message.value.trim(), level: kind === 'app' ? 'info' : form.level.value,
+      kind, image_url, link, active: true });
     if (ok(r, 'নোটিশ প্রকাশ হয়েছে')) renderNotices(main);
   };
   main.onchange = async (e) => {
@@ -855,7 +901,8 @@ async function renderNotices(main) {
     const btn = e.target.closest('[data-act="del"]'); if (!btn) return;
     if (!(await ask('নোটিশ মুছবেন?', 'নোটিশটা স্থায়ীভাবে মুছে যাবে। শুধু লুকাতে চাইলে সুইচ বন্ধ করুন।'))) return;
     const id = btn.closest('.notice').dataset.id;
-    if (ok(await sb.from('notices').delete().eq('id', id), 'মুছে ফেলা হয়েছে')) renderNotices(main);
+    const img = res.data.find((n) => n.id === id)?.image_url;
+    if (ok(await sb.from('notices').delete().eq('id', id), 'মুছে ফেলা হয়েছে')) { removeAdFile(img); renderNotices(main); }
   };
 }
 
