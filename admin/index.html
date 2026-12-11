@@ -827,7 +827,7 @@ async function renderNotices(main) {
       <div id="nAppBox" hidden>
         <label class="l">ব্যানারের ছবি</label>
         <label class="drop n4"><input type="file" accept="image/png,image/jpeg,image/webp" name="file">
-          <div class="hint2">${ic('upload')}<b>ছবি বেছে নিন</b><small>১২০০ × ৩০০ পিক্সেল (৪:১) · JPG/PNG · ২ MB-এর কম</small></div></label>
+          <div class="hint2">${ic('upload')}<b>ছবি বেছে নিন</b><small>১২০০ × ৩০০ বা বড় (৪:১) · JPG/PNG · বড় ছবি নিজে ছোট হয়ে যায়</small></div></label>
       </div>
       <label class="l" for="nMsg" id="nMsgL">বার্তা</label>
       <textarea id="nMsg" name="message" maxlength="240" placeholder="যেমন: আবহাওয়া খারাপ থাকায় আজ বিকেল ৩:৩০-এর ট্রিপ বন্ধ।" required></textarea>
@@ -882,9 +882,10 @@ async function renderNotices(main) {
     if (kind === 'app') {
       const file = form.file.files[0];
       if (!file) return toast('অ্যাপ নোটিশে ব্যানারের ছবি দিন', true);
-      if (file.size > 2 * 1024 * 1024) return toast('ছবি ২ MB-এর বেশি — ছোট করে দিন', true);
-      const path = `notices/${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-      const up = await sb.storage.from('ads').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
+      if (file.size > MAX_IN) return toast('ছবি ১৫ MB-এর বেশি — অন্য ছবি দিন', true);
+      const img = await shrinkImage(file, 2160);
+      const path = `notices/${Date.now()}.${img.ext}`;
+      const up = await sb.storage.from('ads').upload(path, img.file, { contentType: img.type, cacheControl: '31536000' });
       if (!ok(up)) return;
       image_url = sb.storage.from('ads').getPublicUrl(path).data.publicUrl;
     }
@@ -917,7 +918,7 @@ async function renderAds(main) {
     return `<div class="card" data-slot="${s}">${cardH('ads', `জায়গা ${bn(s)}`, a.updated_at ? `শেষ বদল ${ago(a.updated_at)}` : 'এখনো কিছু বসানো হয়নি', state, 'accent')}
       <label class="drop">
         <input type="file" accept="image/png,image/jpeg,image/webp" name="file">
-        ${a.image ? `<img src="${esc(a.image)}" alt="">` : `<div class="hint2">${ic('upload')}<b>ছবি বেছে নিন বা এখানে টেনে আনুন</b><small>১২০০ × ২০০ পিক্সেল · JPG/PNG · ২ MB-এর কম</small></div>`}
+        ${a.image ? `<img src="${esc(a.image)}" alt="">` : `<div class="hint2">${ic('upload')}<b>ছবি বেছে নিন বা এখানে টেনে আনুন</b><small>১২০০ × ২০০ বা বড় · JPG/PNG · বড় ছবি নিজে ছোট হয়ে যায়</small></div>`}
       </label>
       <div class="ad-f">
         <input type="text" class="grow2" name="url" value="${esc(a.url)}" placeholder="চাপলে যা খুলবে: https://… বা tel:01XXXXXXXXX">
@@ -953,9 +954,10 @@ async function renderAds(main) {
     let image = old ?? null;
     const file = card.querySelector('[name=file]').files[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) { toast('ছবি ২ MB-এর বেশি — ছোট করে দিন', true); return renderAds(main); }
-      const path = `slot-${slot}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-      const up = await sb.storage.from('ads').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
+      if (file.size > MAX_IN) { toast('ছবি ১৫ MB-এর বেশি — অন্য ছবি দিন', true); return renderAds(main); }
+      const img = await shrinkImage(file, 2160);
+      const path = `slot-${slot}-${Date.now()}.${img.ext}`;
+      const up = await sb.storage.from('ads').upload(path, img.file, { contentType: img.type, cacheControl: '31536000' });
       if (!ok(up)) return renderAds(main);
       image = sb.storage.from('ads').getPublicUrl(path).data.publicUrl;
     }
@@ -966,6 +968,23 @@ async function renderAds(main) {
     renderAds(main);
   };
 }
+// আপলোডের আগে ছবি ছোট করা (১১ ডিসেম্বর ২০২৬): ফোনে দরকারের চেয়ে বড় ছবি দিলে অ্যাপে ডাটা আর মেমরি বেশি লাগে।
+// চওড়া maxW-এর বেশি হলে নামিয়ে JPEG ৮৫% করে; ফল আসল ফাইলের চেয়ে বড় হলে আসলটাই রাখে। দেখতে ফোনে একই থাকে।
+async function shrinkImage(file, maxW) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxW / bmp.width);
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.85));
+    if (!blob || (scale === 1 && blob.size >= file.size && file.type === 'image/jpeg')) return { file, ext: 'jpg', type: file.type };
+    return { file: blob, ext: 'jpg', type: 'image/jpeg' };
+  } catch {
+    return { file, ext: (file.name.split('.').pop() || 'jpg').toLowerCase(), type: file.type };
+  }
+}
+const MAX_IN = 15 * 1024 * 1024; // ছোট করার আগে সর্বোচ্চ ১৫ MB নেওয়া হয়
 // পুরনো ছবি Storage থেকে মুছে জায়গা বাঁচাও
 function removeAdFile(url) {
   const m = url && url.match(/\/object\/public\/ads\/(.+)$/);
@@ -1033,7 +1052,7 @@ function editPlace(main, p) {
       ${I('name_en', 'নাম (ইংরেজি, ম্যাপ খোঁজার জন্য)', 'Adinath Temple')}
       ${I('upazila', 'উপজেলা', 'যেমন: মহেশখালী, উখিয়া, টেকনাফ')}
       ${I('summary', 'এক লাইনে পরিচয় (তালিকায় দেখায়)', 'ছোট আর পরিষ্কার একটা লাইন', 'text', true)}
-      <div class="full"><label class="l">ছবি (প্রথমটা তালিকায় দেখায় · প্রতিটা ২ MB-এর কম · নিজের তোলা বা অনুমতি নেওয়া)</label><div class="photos" id="photos"></div></div>
+      <div class="full"><label class="l">ছবি (প্রথমটা তালিকায় দেখায় · বড় ছবি নিজে ছোট হয়ে যায় · নিজের তোলা বা অনুমতি নেওয়া)</label><div class="photos" id="photos"></div></div>
       ${T('about', 'পরিচয় / বিস্তারিত')}
       ${T('how_to_get', 'কীভাবে যাবেন', 'ঘাট বা শহর থেকে কোন বাহনে, কত সময়')}
       ${T('best_time', 'কখন যাওয়া ভালো', 'মৌসুম, দিনের সময়, জোয়ার-ভাটা', false, 3)}
@@ -1110,9 +1129,10 @@ function editPlace(main, p) {
   main.onchange = async (e) => {
     if (e.target.id !== 'phFile') return;
     for (const file of e.target.files) {
-      if (file.size > 2 * 1024 * 1024) { toast(`${file.name}: ২ MB-এর বেশি — ছোট করে দিন`, true); continue; }
-      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-      const up = await sb.storage.from('places').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
+      if (file.size > MAX_IN) { toast(`${file.name}: ১৫ MB-এর বেশি — অন্য ছবি দিন`, true); continue; }
+      const img = await shrinkImage(file, 1600);
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${img.ext}`;
+      const up = await sb.storage.from('places').upload(path, img.file, { contentType: img.type, cacheControl: '31536000' });
       if (!ok(up)) continue;
       photos.push(sb.storage.from('places').getPublicUrl(path).data.publicUrl);
     }
