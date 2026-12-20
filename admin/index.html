@@ -758,8 +758,19 @@ async function countBlood() {
   document.title = (n ? `(${bn(n)}) ` : '') + document.title.replace(/^\([০-৯]+\) /, '');
   return more;
 }
+// Telegram-এ খবর (supabase/blood-telegram.sql + functions/blood-bot)
+async function telegramCard() {
+  const [set, chats] = await Promise.all([sb.from('blood_bot_setup').select('code, bot').maybeSingle(), sb.from('blood_bot_chats').select('chat_id, name').order('added_at')]);
+  if (set.error || !set.data?.bot) return '';
+  const link = (k) => `https://t.me/${encodeURIComponent(set.data.bot)}?${k}=${encodeURIComponent(set.data.code)}`;
+  const C = chats.data ?? [];
+  return `<div class="card" style="margin-bottom:18px">${cardH('notices', 'Telegram-এ খবর', C.length ? 'নতুন পোস্ট এলে এখানে যায়, ওখান থেকেই অনুমোদন দেওয়া যায়' : 'যুক্ত করলে নতুন পোস্ট এলেই ফোনে খবর পাবেন')}
+    ${C.map((c) => `<div class="li" style="grid-template-columns:1fr auto"><b>${esc(c.name || 'Telegram')}</b><button class="btn sm danger" data-chat="${esc(c.chat_id)}">বাদ দিন</button></div>`).join('')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn sm" target="_blank" rel="noopener" href="${link('start')}">${ic('plus')}Telegram যুক্ত করুন</a>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="${link('startgroup')}">${ic('plus')}গ্রুপে যুক্ত করুন</a></div></div>`;
+}
 async function renderBlood(main) {
-  const res = await sb.from('blood_posts').select('id, grp, bags, need_at, hospital, reason, name, phone, status, created_at, blood_reports(reason)').order('created_at', { ascending: false }).limit(100);
+  const [res, tgCard] = await Promise.all([sb.from('blood_posts').select('id, grp, bags, need_at, hospital, reason, name, phone, status, created_at, blood_reports(reason)').order('created_at', { ascending: false }).limit(100), telegramCard().catch(() => '')]);
   if (page !== 'blood') return;
   if (res.error) {
     const miss = /blood_posts/.test(res.error.message) && /exist|schema cache|find/.test(res.error.message);
@@ -782,11 +793,17 @@ async function renderBlood(main) {
   main.innerHTML = `
     <div class="card" style="margin-bottom:18px">${cardH('clock', 'আপনার অনুমোদনের অপেক্ষায়', wait.length ? 'নম্বরে কল করে নিশ্চিত হয়ে অনুমোদন দিন' : 'নতুন পোস্ট এলে এখানে দেখাবে', '', 'warn')}
       <div class="list">${wait.map((p) => row(p, yes + no('বাদ দিন'))).join('') || emptyBox('check', 'এখন কিছু অপেক্ষায় নেই')}</div></div>
+    ${tgCard}
     <div class="card" style="margin-bottom:18px">${cardH('blood', 'অ্যাপে এখন দেখাচ্ছে', `${bn(live.length)}টা চলমান`, '', 'ok')}
       <div class="list">${live.map((p) => row(p, no('সরিয়ে দিন'))).join('') || emptyBox('blood', 'এখন কোনো পোস্ট চলছে না')}</div></div>
     <div class="card">${cardH('info', 'আগের পোস্ট', 'সময় শেষের ৭ দিন পরে নাম আর নম্বরসহ মুছে যায়')}
       <div class="list">${old.map((p) => row(p, `<span class="pill ${p.status === 'found' ? 'ok' : 'mute'}">${END[p.status]}</span>${p.status === 'removed' && on(p) ? `<button class="btn sm ghost" data-act="live">আবার চালু</button>` : ''}`)).join('') || emptyBox('info', 'এখনো নেই')}</div></div>`;
   main.onclick = async (e) => {
+    const c = e.target.closest('[data-chat]');
+    if (c) {
+      if (await ask('Telegram থেকে বাদ দেবেন?', 'ওখানে আর খবর যাবে না, অনুমোদনও দেওয়া যাবে না।', 'বাদ দিন') && ok(await sb.from('blood_bot_chats').delete().eq('chat_id', c.dataset.chat), 'বাদ দেওয়া হয়েছে')) renderBlood(main);
+      return;
+    }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.closest('.bp').dataset.id, act = b.dataset.act;
     if (act === 'removed' && !(await ask('পোস্টটি সরাবেন?', 'অ্যাপে আর কেউ দেখবে না। পরে চাইলে আবার চালু করা যাবে।', 'সরিয়ে দিন'))) return;
