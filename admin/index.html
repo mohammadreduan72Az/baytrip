@@ -210,6 +210,14 @@ main { padding: 8px 32px 64px; max-width: 1480px; width: 100%; }
 .pill.high { background: var(--sea-soft); color: var(--sea-ink); }
 .pill.low { background: var(--accent-soft); color: var(--accent); }
 
+/* রক্তের পোস্ট */
+.bp { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 4px; border-top: 1px solid var(--line); }
+.bp:first-child { border-top: 0; }
+.bp .g { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; background: rgba(192,21,47,.12); color: #D8324B; font-size: 21px; font-weight: 600; }
+.bp b { font-size: 16px; } .bp p { margin: 1px 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; } .bp p a { color: var(--sea-ink); font-weight: 600; }
+.bp .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 720px) { .bp { grid-template-columns: 58px minmax(0, 1fr); } .bp .acts { grid-column: 1 / -1; } .bp .acts .btn { flex: 1; } }
+
 /* পরের ট্রিপ */
 .next { display: grid; gap: 8px; }
 .next .dirh { font-size: 13px; color: var(--muted); font-weight: 600; margin: 4px 0 2px; display: flex; align-items: center; gap: 6px; }
@@ -419,6 +427,8 @@ const P = {
   // দুই রঙের নিজস্ব আইকন: হালকা ভরাট অংশ (.f) + রেখা — সমুদ্র/সি ট্রাকের ধাঁচে
   home: '<rect class="f" x="3" y="3" width="8" height="10" rx="2"/><rect class="f" x="13" y="13" width="8" height="8" rx="2"/><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
   usage: '<rect class="f" x="3.5" y="12" width="4" height="8.5" rx="1.2"/><rect class="f" x="10" y="7" width="4" height="13.5" rx="1.2"/><rect class="f" x="16.5" y="3.5" width="4" height="17" rx="1.2"/><rect x="3.5" y="12" width="4" height="8.5" rx="1.2"/><rect x="10" y="7" width="4" height="13.5" rx="1.2"/><rect x="16.5" y="3.5" width="4" height="17" rx="1.2"/>',
+  blood: '<path class="f" d="M12 2.8S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.2-7-12.2z"/><path d="M12 2.8S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.2-7-12.2z"/><path d="M9 15.5a3 3 0 0 0 3 3"/>',
+  phone: '<path class="f" d="M5 4h3.5l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7L16 14l4 1.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/><path d="M5 4h3.5l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7L16 14l4 1.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
   trips: '<path class="f" d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v4M16 3v4"/><path d="M7.5 15.5h9l-1.3 2.5H8.8z"/><path d="M9.5 15.5V13.5h4.5v2"/>',
   fares: '<path class="f" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V9a3 3 0 0 0 0 6v1.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5V15a3 3 0 0 0 0-6z"/><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5V9a3 3 0 0 0 0 6v1.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5V15a3 3 0 0 0 0-6z"/><path d="M15.5 5.5v2M15.5 11v2M15.5 16.5v2" stroke-dasharray="0"/><path d="M6.8 10h5M6.8 13.5h3.2"/>',
   notices: '<path class="f" d="M4 10v4a1 1 0 0 0 1 1h2l6.5 4.5V4.5L7 9H5a1 1 0 0 0-1 1z"/><path d="M4 10v4a1 1 0 0 0 1 1h2l6.5 4.5V4.5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 9.2a4 4 0 0 1 0 5.6M19.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path d="M7 15l1.2 4.5h2.3"/>',
@@ -543,6 +553,7 @@ $('#theme').onclick = () => {
 const PAGES = {
   home: { c: '#5CC8F0', name: 'সারসংক্ষেপ', sub: 'অ্যাপে এখন যা চলছে, এক নজরে', render: renderHome, group: 'মূল' },
   usage: { c: '#8FD3FF', name: 'ব্যবহার', sub: 'রোজ কতজন অ্যাপ খোলে আর কোন পাতা দেখে', render: renderUsage },
+  blood: { c: '#FF6B81', name: 'রক্তের পোস্ট', sub: 'অনুমোদন দিলে তবেই অ্যাপে সবাই দেখে', render: renderBlood },
   trips: { c: '#FF8A5C', name: 'সময়সূচি', sub: 'ট্রিপ যোগ, সময় বদল বা বন্ধ করুন', render: renderTrips, group: 'অ্যাপের তথ্য' },
   fares: { c: '#4BD08E', name: 'ভাড়া', sub: 'সব ঘাটের ভাড়া', render: renderFares },
   notices: { c: '#F6B93B', name: 'নোটিশ', sub: 'বন্ধ, দেরি বা অন্য ঘোষণা', render: renderNotices },
@@ -556,13 +567,14 @@ const PAGES = {
 let page = 'home';
 let me = null;
 let liveMap = null;
+let bloodWait = 0; // অনুমোদনের অপেক্ষায় কয়টা
 
 function buildNav() {
   const side = $('#side');
   let html = `<div class="brand"><img src="../logo.png" alt=""><div><b>Bay Trip</b><small>অ্যাডমিন প্যানেল</small></div></div>`;
   for (const [k, p] of Object.entries(PAGES)) {
     if (p.group) html += `<div class="group">${p.group}</div>`;
-    html += `<button class="nav${k === page ? ' on' : ''}" data-go="${k}" style="--c:${p.c}"><span class="ni">${ic(k)}</span><span>${p.name}</span></button>`;
+    html += `<button class="nav${k === page ? ' on' : ''}" data-go="${k}" style="--c:${p.c}"><span class="ni">${ic(k)}</span><span>${p.name}</span>${k === 'blood' && bloodWait ? `<span class="count" style="background:#C0152F;color:#fff">${bn(bloodWait)}</span>` : ''}</button>`;
   }
   const initial = (me.email || 'A')[0].toUpperCase();
   html += `<div class="grow"></div>
@@ -697,6 +709,7 @@ async function renderHome(main) {
       <h3>${greet()}! 👋</h3>
       <p>আজ ${bn(T.length)}টা ট্রিপ চালু, ${liveV.length ? `${bn(liveV.length)}টা সি ট্রাক এখন লাইভ` : 'এখন কোনো সি ট্রাক লাইভ নেই'}${nActive ? `, ${bn(nActive)}টা নোটিশ চলছে` : ''}।</p>
       <div class="acts">
+        ${bloodWait ? `<button class="btn" style="background:#C0152F" data-go="blood">${ic('blood')}${bn(bloodWait)}টা রক্তের পোস্ট অপেক্ষায়</button>` : ''}
         <button class="btn accent" data-go="notices">${ic('notices')}নোটিশ দিন</button>
         <button class="btn ghost" data-go="trips">${ic('trips')}সময় বদলান</button>
         <button class="btn ghost" data-go="ads">${ic('ads')}বিজ্ঞাপন বসান</button>
@@ -732,6 +745,58 @@ async function renderHome(main) {
     </div>`;
   main.onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
   drawMap($('#minimap'), liveV);
+}
+
+/* ───── রক্তের পোস্ট (supabase/blood.sql): আগে অনুমোদন, তারপর অ্যাপে ───── */
+const REPORT = { money: 'টাকা চায়', fake: 'ভুয়া', number: 'নম্বর ভুল', done: 'রক্ত আগেই পাওয়া গেছে', bad: 'আপত্তিকর' };
+const bloodCutoff = () => new Date(Date.now() - 3 * 3600e3).toISOString(); // অ্যাপের মতো ৩ ঘণ্টা বাড়তি
+async function countBlood() {
+  const r = await sb.from('blood_posts').select('id', { count: 'exact', head: true }).eq('status', 'pending').gt('need_at', bloodCutoff());
+  const n = r.error ? 0 : r.count ?? 0;
+  const more = n > bloodWait;
+  if (n !== bloodWait) { bloodWait = n; buildNav(); }
+  document.title = (n ? `(${bn(n)}) ` : '') + document.title.replace(/^\([০-৯]+\) /, '');
+  return more;
+}
+async function renderBlood(main) {
+  const res = await sb.from('blood_posts').select('id, grp, bags, need_at, hospital, reason, name, phone, status, created_at, blood_reports(reason)').order('created_at', { ascending: false }).limit(100);
+  if (page !== 'blood') return;
+  if (res.error) {
+    const miss = /blood_posts/.test(res.error.message) && /exist|schema cache|find/.test(res.error.message);
+    main.innerHTML = `<div class="card">${emptyBox('info', miss ? 'আগে Supabase → SQL Editor-এ <b>supabase/blood.sql</b> একবার চালান, তারপর এই পাতা খুলুন' : 'আনা গেল না: ' + esc(res.error.message))}</div>`;
+    return;
+  }
+  const cut = bloodCutoff();
+  const on = (p) => new Date(p.need_at) > new Date(cut);
+  const wait = res.data.filter((p) => p.status === 'pending' && on(p)).sort((a, b) => new Date(a.need_at) - new Date(b.need_at));
+  const live = res.data.filter((p) => p.status === 'live' && on(p)).sort((a, b) => new Date(a.need_at) - new Date(b.need_at));
+  const old = res.data.filter((p) => !wait.includes(p) && !live.includes(p));
+  const when = (iso) => dhaka(iso, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const reports = (p) => { const r = p.blood_reports ?? []; if (!r.length) return ''; return `<p style="color:var(--bad)">${bn(r.length)}টা রিপোর্ট: ${[...new Set(r.map((x) => REPORT[x.reason] ?? x.reason))].map(esc).join(', ')}</p>`; };
+  const row = (p, acts) => `<div class="bp" data-id="${esc(p.id)}"><div class="g">${esc(p.grp)}</div>
+    <div><b>${esc(p.hospital)}</b><p>${bn(p.bags)} ব্যাগ${p.reason ? ' · ' + esc(p.reason) : ''} · লাগবে ${when(p.need_at)}</p>
+    <p>${esc(p.name)} · <a href="tel:${esc(p.phone)}">${bn(p.phone)}</a> · ${ago(p.created_at)}</p>${reports(p)}</div><div class="acts">${acts}</div></div>`;
+  const yes = `<button class="btn" style="background:var(--ok)" data-act="live">${ic('check')}অনুমোদন দিন</button>`;
+  const no = (t) => `<button class="btn danger" data-act="removed">${ic('ban')}${t}</button>`;
+  const END = { found: 'রক্ত পাওয়া গেছে', removed: 'বাদ দেওয়া', pending: 'সময় শেষ', live: 'সময় শেষ' };
+  main.innerHTML = `
+    <div class="card" style="margin-bottom:18px">${cardH('clock', 'আপনার অনুমোদনের অপেক্ষায়', wait.length ? 'নম্বরে কল করে নিশ্চিত হয়ে অনুমোদন দিন' : 'নতুন পোস্ট এলে এখানে দেখাবে', '', 'warn')}
+      <div class="list">${wait.map((p) => row(p, yes + no('বাদ দিন'))).join('') || emptyBox('check', 'এখন কিছু অপেক্ষায় নেই')}</div></div>
+    <div class="card" style="margin-bottom:18px">${cardH('blood', 'অ্যাপে এখন দেখাচ্ছে', `${bn(live.length)}টা চলমান`, '', 'ok')}
+      <div class="list">${live.map((p) => row(p, no('সরিয়ে দিন'))).join('') || emptyBox('blood', 'এখন কোনো পোস্ট চলছে না')}</div></div>
+    <div class="card">${cardH('info', 'আগের পোস্ট', 'সময় শেষের ৭ দিন পরে নাম আর নম্বরসহ মুছে যায়')}
+      <div class="list">${old.map((p) => row(p, `<span class="pill ${p.status === 'found' ? 'ok' : 'mute'}">${END[p.status]}</span>${p.status === 'removed' && on(p) ? `<button class="btn sm ghost" data-act="live">আবার চালু</button>` : ''}`)).join('') || emptyBox('info', 'এখনো নেই')}</div></div>`;
+  main.onclick = async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.closest('.bp').dataset.id, act = b.dataset.act;
+    if (act === 'removed' && !(await ask('পোস্টটি সরাবেন?', 'অ্যাপে আর কেউ দেখবে না। পরে চাইলে আবার চালু করা যাবে।', 'সরিয়ে দিন'))) return;
+    b.disabled = true;
+    const r = await sb.from('blood_posts').update({ status: act }).eq('id', id);
+    if (!ok(r, act === 'live' ? 'অনুমোদন হয়েছে, অ্যাপে দেখাচ্ছে' : 'সরানো হয়েছে')) { b.disabled = false; return; }
+    if (act === 'live') await sb.from('blood_reports').delete().eq('post_id', id); // নতুন করে গোনা শুরু
+    await countBlood();
+    if (page === 'blood') renderBlood(main);
+  };
 }
 
 /* ───── ব্যবহার (supabase/usage.sql → usage_stats) ───── */
@@ -1497,7 +1562,10 @@ async function start() {
   $('#app').classList.remove('hidden');
   let saved = null;
   try { saved = localStorage.getItem('admin.page'); } catch {}
+  await countBlood();
   go(PAGES[saved] ? saved : 'home');
+  // প্রতি মিনিটে দেখে নতুন রক্তের পোস্ট এলো কি না
+  setInterval(async () => { if (await countBlood()) { toast('নতুন রক্তের পোস্ট এসেছে'); if (page === 'blood') renderBlood($('#main')); } }, 60_000);
 }
 function showLogin(msg = '') {
   $('#app').classList.add('hidden');
