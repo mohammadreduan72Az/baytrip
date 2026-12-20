@@ -773,6 +773,9 @@ async function renderUsage(main) {
   const pmax = Math.max(1, ...u.pages.map((p) => p.users));
   const kpi = (icon, tone, v, label) => `<div class="card kpi"><div class="ic ${tone}">${ic(icon)}</div><div><b>${bn(v)}</b><span>${label}</span></div></div>`;
   main.innerHTML = `
+    <div class="card kpi" style="margin-bottom:18px;flex-wrap:wrap"><div class="ic sea">${ic('live')}</div>
+      <div style="flex:1;min-width:190px"><b>${bn(u.total)}</b><span>মোট ফোন · অ্যাপ ১.০.৩ থেকে যত ফোনে খোলা হয়েছে</span></div>
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="https://play.google.com/console/">Play-এর মোট ইনস্টল দেখুন</a></div>
     <div class="grid g4" style="margin-bottom:18px">
       ${kpi('usage', 'sea', t.users, `আজ খুলেছে · নতুন ${bn(t.new_users)}`)}
       ${kpi('clock', 'ok', u.last24h, 'গত ২৪ ঘণ্টায়')}
